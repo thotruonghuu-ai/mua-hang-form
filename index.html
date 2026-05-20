@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phiếu Yêu Cầu Mua Hàng</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f1eb;
+      --surface: #ffffff;
+      --primary: #1a3a2a;
+      --primary-light: #2d5c42;
+      --accent: #c8a84b;
+      --accent-hover: #b8943b;
+      --text: #1c1c1c;
+      --text-muted: #6b7280;
+      --border: #d1c9b8;
+      --border-focus: #2d5c42;
+      --error: #c0392b;
+      --success: #27ae60;
+      --tab-inactive: #e8e3d9;
+      --shadow: 0 4px 24px rgba(26,58,42,0.10);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: var(--primary);
+      padding: 22px 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+    .header-logo {
+      width: 44px; height: 44px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .header-logo svg { width: 26px; height: 26px; fill: var(--primary); }
+    .header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem;
+      color: #fff;
+      letter-spacing: 0.3px;
+    }
+    .header p {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.55);
+      margin-top: 1px;
+    }
+
+    /* ── TABS ── */
+    .container { max-width: 860px; margin: 40px auto; padding: 0 20px 60px; }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 0;
+      background: var(--tab-inactive);
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 6px 6px 0;
+      width: fit-content;
+    }
+    .tab-btn {
+      padding: 11px 28px;
+      border: none;
+      border-radius: 8px 8px 0 0;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s;
+      background: transparent;
+      color: var(--text-muted);
+      position: relative;
+      bottom: 0;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.07);
+    }
+    .tab-btn:not(.active):hover {
+      background: rgba(255,255,255,0.5);
+      color: var(--text);
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface);
+      border-radius: 0 var(--radius) var(--radius) var(--radius);
+      box-shadow: var(--shadow);
+      padding: 36px 40px 40px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 28px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--border);
+      display: flex; align-items: center; gap: 9px;
+    }
+    .panel-title span {
+      background: var(--accent);
+      color: var(--primary);
+      width: 30px; height: 30px;
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    /* ── GRID FORM ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 24px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex; align-items: center; gap: 4px;
+    }
+    .req { color: var(--error); font-size: 0.9rem; }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #faf9f6;
+      transition: border-color 0.18s, box-shadow 0.18s;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(45,92,66,0.10);
+      background: #fff;
+    }
+    input.error, select.error, textarea.error {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px rgba(192,57,43,0.09);
+    }
+    select { cursor: pointer; }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .error-msg {
+      font-size: 0.75rem;
+      color: var(--error);
+      margin-top: 2px;
+      display: none;
+    }
+    .error-msg.show { display: block; }
+
+    /* ── SUBMIT BUTTON ── */
+    .form-actions {
+      margin-top: 30px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .btn-submit {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 13px 36px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.93rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.12s;
+      display: flex; align-items: center; gap: 9px;
+      letter-spacing: 0.2px;
+    }
+    .btn-submit:hover { background: var(--primary-light); }
+    .btn-submit:active { transform: scale(0.98); }
+    .btn-submit:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-submit svg { width: 18px; height: 18px; fill: #fff; }
+
+    .btn-reset {
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 24px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .btn-reset:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 28px; right: 28px;
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: var(--radius);
+      font-size: 0.88rem; font-weight: 600;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+      transform: translateY(80px); opacity: 0;
+      transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+      display: flex; align-items: center; gap: 9px;
+      z-index: 999;
+      max-width: 360px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { background: var(--success); }
+    .toast.error-toast { background: var(--error); }
+    .toast svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+    /* ── SPINNER ── */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-submit.loading .spinner { display: block; }
+    .btn-submit.loading .btn-icon { display: none; }
+
+    /* ── AUTH NOTICE ── */
+    .auth-notice {
+      background: #fffbea;
+      border: 1.5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-size: 0.83rem;
+      color: #7a5a00;
+      margin-bottom: 24px;
+      display: flex; gap: 10px; align-items: flex-start;
+      line-height: 1.55;
+    }
+    .auth-notice svg { width: 18px; height: 18px; flex-shrink: 0; fill: var(--accent); margin-top: 1px; }
+
+    #btn-auth {
+      background: var(--accent);
+      color: var(--primary);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 18px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.18s;
+    }
+    #btn-auth:hover { background: var(--accent-hover); }
+
+    .auth-status {
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .auth-status.signed-in { background: #e8f5e9; color: #2e7d32; }
+    .auth-status.signed-out { background: #fff3e0; color: #e65100; }
+
+    @media (max-width: 600px) {
+      .card { padding: 24px 18px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: 1; }
+      .tabs { width: 100%; }
+      .tab-btn { flex: 1; text-align: center; padding: 10px 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z"/></svg>
+  </div>
+  <div>
+    <h1>Phiếu Yêu Cầu Mua Hàng</h1>
+    <p>Nhập liệu & lưu trực tiếp lên Google Sheets</p>
+  </div>
+  <div style="margin-left:auto; display:flex; align-items:center; gap:10px;">
+    <div id="auth-status-badge" class="auth-status signed-out">⚠ Chưa đăng nhập</div>
+    <button id="btn-auth" onclick="handleAuthClick()">Đăng nhập Google</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- AUTH NOTICE -->
+  <div class="auth-notice" id="auth-notice">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+    <div>
+      <strong>Cần đăng nhập Google để lưu dữ liệu.</strong><br/>
+      Nhấn nút <em>"Đăng nhập Google"</em> ở góc trên bên phải. Bạn sẽ cần cấp quyền chỉnh sửa Google Sheets cho ứng dụng này.<br/>
+      <small style="color:#a07800;">⚠ Lưu ý: Hãy đảm bảo file Google Sheet đã được chia sẻ đúng quyền.</small>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab1')">🛒 Mua hàng ngoài list</button>
+    <button class="tab-btn" onclick="switchTab('tab2')">📋 Mua hàng trong list</button>
+  </div>
+
+  <div class="card">
+
+    <!-- ══ TAB 1: MUA HÀNG NGOÀI LIST ══ -->
+    <div class="tab-panel active" id="tab1">
+      <div class="panel-title">
+        <span>1</span> Mua hàng ngoài list
+      </div>
+      <form id="form1" novalidate>
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>ID <span class="req">*</span></label>
+            <input type="text" id="f1_id" placeholder="Nhập ID..." />
+            <span class="error-msg" id="err_f1_id">Vui lòng nhập ID</span>
+          </div>
+
+          <div class="form-group">
+            <label>Loại hàng <span class="req">*</span></label>
+            <select id="f1_loaihang">
+              <option value="">-- Chọn loại hàng --</option>
+              <option>Văn phòng phẩm</option>
+              <option>Thiết bị điện tử</option>
+              <option>Vật tư</option>
+              <option>Khác</option>
+            </select>
+            <span class="error-msg" id="err_f1_loaihang">Vui lòng chọn loại hàng</span>
+          </div>
+
+          <div class="form-group">
+            <label>Thông số kỹ thuật</label>
+            <select id="f1_thongso">
+              <option value="">-- Chọn --</option>
+              <option>Tiêu chuẩn</option>
+              <option>Cao cấp</option>
+              <option>Chuyên dụng</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>SKU ID</label>
+            <select id="f1_skuid">
+              <option value="">-- Chọn SKU --</option>
+              <option>SKU-001</option>
+              <option>SKU-002</option>
+              <option>SKU-003</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Tên hàng <span class="req">*</span></label>
+            <select id="f1_tenhang">
+              <option value="">-- Chọn tên hàng --</option>
+              <option>Bút bi Thiên Long</option>
+              <option>Giấy A4 Double A</option>
+              <option>Laptop Dell</option>
+              <option>Máy in Canon</option>
+              <option>Khác</option>
+            </select>
+            <span class="error-msg" id="err_f1_tenhang">Vui lòng chọn tên hàng</span>
+          </div>
+
+          <div class="form-group">
+            <label>Đơn vị tính <span class="req">*</span></label>
+            <select id="f1_donvi">
+              <option value="">-- Chọn đơn vị --</option>
+              <option>Cái</option>
+              <option>Hộp</option>
+              <option>Thùng</option>
+              <option>Bộ</option>
+              <option>Tờ</option>
+              <option>Kg</option>
+            </select>
+            <span class="error-msg" id="err_f1_donvi">Vui lòng chọn đơn vị tính</span>
+          </div>
+
+          <div class="form-group">
+            <label>Số lượng cần mua <span class="req">*</span></label>
+            <input type="number" id="f1_soluong" placeholder="0" min="1" />
+            <span class="error-msg" id="err_f1_soluong">Vui lòng nhập số lượng</span>
+          </div>
+
+          <div class="form-group">
+            <label>Số lượng phê duyệt</label>
+            <input type="number" id="f1_phduyet" placeholder="0" min="0" />
+          </div>
+
+          <div class="form-group full">
+            <label>Lưu ý</label>
+            <textarea id="f1_luuy" placeholder="Ghi chú thêm (nếu có)..."></textarea>
+          </div>
+
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-submit" id="btn-submit1" onclick="submitForm1()">
+            <svg class="btn-icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            <div class="spinner"></div>
+            Lưu vào Google Sheets
+          </button>
+          <button type="button" class="btn-reset" onclick="resetForm('form1')">Xoá trắng</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ══ TAB 2: MUA HÀNG TRONG LIST ══ -->
+    <div class="tab-panel" id="tab2">
+      <div class="panel-title">
+        <span>2</span> Mua hàng trong list
+      </div>
+      <form id="form2" novalidate>
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>ID <span class="req">*</span></label>
+            <input type="text" id="f2_id" placeholder="Nhập ID..." />
+            <span class="error-msg" id="err_f2_id">Vui lòng nhập ID</span>
+          </div>
+
+          <div class="form-group">
+            <label>Loại hàng <span class="req">*</span></label>
+            <select id="f2_loaihang">
+              <option value="">-- Chọn loại hàng --</option>
+              <option>Văn phòng phẩm</option>
+              <option>Thiết bị điện tử</option>
+              <option>Vật tư</option>
+              <option>Khác</option>
+            </select>
+            <span class="error-msg" id="err_f2_loaihang">Vui lòng chọn loại hàng</span>
+          </div>
+
+          <div class="form-group">
+            <label>Thông số kỹ thuật</label>
+            <select id="f2_thongso">
+              <option value="">-- Chọn --</option>
+              <option>Tiêu chuẩn</option>
+              <option>Cao cấp</option>
+              <option>Chuyên dụng</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>SKU ID</label>
+            <select id="f2_skuid">
+              <option value="">-- Chọn SKU --</option>
+              <option>SKU-001</option>
+              <option>SKU-002</option>
+              <option>SKU-003</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Tên hàng <span class="req">*</span></label>
+            <select id="f2_tenhang">
+              <option value="">-- Chọn tên hàng --</option>
+              <option>Bút bi Thiên Long</option>
+              <option>Giấy A4 Double A</option>
+              <option>Laptop Dell</option>
+              <option>Máy in Canon</option>
+              <option>Khác</option>
+            </select>
+            <span class="error-msg" id="err_f2_tenhang">Vui lòng chọn tên hàng</span>
+          </div>
+
+          <div class="form-group">
+            <label>Đơn vị tính <span class="req">*</span></label>
+            <select id="f2_donvi">
+              <option value="">-- Chọn đơn vị --</option>
+              <option>Cái</option>
+              <option>Hộp</option>
+              <option>Thùng</option>
+              <option>Bộ</option>
+              <option>Tờ</option>
+              <option>Kg</option>
+            </select>
+            <span class="error-msg" id="err_f2_donvi">Vui lòng chọn đơn vị tính</span>
+          </div>
+
+          <div class="form-group">
+            <label>Số lượng cần mua <span class="req">*</span></label>
+            <input type="number" id="f2_soluong" placeholder="0" min="1" />
+            <span class="error-msg" id="err_f2_soluong">Vui lòng nhập số lượng</span>
+          </div>
+
+          <div class="form-group">
+            <label>Số lượng phê duyệt</label>
+            <input type="number" id="f2_phduyet" placeholder="0" min="0" />
+          </div>
+
+          <div class="form-group full">
+            <label>Lưu ý</label>
+            <textarea id="f2_luuy" placeholder="Ghi chú thêm (nếu có)..."></textarea>
+          </div>
+
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-submit" id="btn-submit2" onclick="submitForm2()">
+            <svg class="btn-icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            <div class="spinner"></div>
+            Lưu vào Google Sheets
+          </button>
+          <button type="button" class="btn-reset" onclick="resetForm('form2')">Xoá trắng</button>
+        </div>
+      </form>
+    </div>
+
+  </div><!-- /card -->
+</div><!-- /container -->
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" id="toast-icon"></svg>
+  <span id="toast-msg"></span>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     GOOGLE API (GIS + GAPI)
+════════════════════════════════════════════════════ -->
+<script src="https://apis.google.com/js/api.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<script>
+  // ────────────────────────────────────────────
+  // ⚙️  CẤU HÌNH — Chỉ cần thay đổi tại đây
+  // ────────────────────────────────────────────
+  const CONFIG = {
+    CLIENT_ID:      'YOUR_GOOGLE_CLIENT_ID',          // 👈 Thay bằng Client ID của bạn
+    API_KEY:        'YOUR_GOOGLE_API_KEY',             // 👈 Thay bằng API Key của bạn
+    SPREADSHEET_ID: '1LECZ_6brr_zLh-K1vEp3Uy-l-niqI_zfmZMPuGS1vmA',
+    SHEET1_NAME:    'Mua hàng ngoài list',
+    SHEET2_NAME:    'Mua hàng trong list',
+    SCOPES:         'https://www.googleapis.com/auth/spreadsheets',
+    DISCOVERY_DOC:  'https://sheets.googleapis.com/$discovery/rest?version=v4',
+  };
+  // ────────────────────────────────────────────
+
+  let tokenClient;
+  let gapiInited = false;
+  let gisInited  = false;
+  let isSignedIn = false;
+
+  /* ── Init GAPI ── */
+  function gapiLoaded() {
+    gapi.load('client', async () => {
+      await gapi.client.init({
+        apiKey: CONFIG.API_KEY,
+        discoveryDocs: [CONFIG.DISCOVERY_DOC],
+      });
+      gapiInited = true;
+      maybeEnableButtons();
+    });
+  }
+
+  /* ── Init GIS ── */
+  function gisLoaded() {
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: CONFIG.CLIENT_ID,
+      scope: CONFIG.SCOPES,
+      callback: (resp) => {
+        if (resp.error) { showToast('Đăng nhập thất bại: ' + resp.error, 'error'); return; }
+        isSignedIn = true;
+        updateAuthUI(true);
+        showToast('Đăng nhập Google thành công!', 'success');
+      },
+    });
+    gisInited = true;
+    maybeEnableButtons();
+  }
+
+  function maybeEnableButtons() {
+    if (gapiInited && gisInited) {
+      document.getElementById('btn-auth').disabled = false;
+    }
+  }
+
+  function handleAuthClick() {
+    if (!gapiInited || !gisInited) {
+      showToast('API chưa sẵn sàng, vui lòng chờ...', 'error'); return;
+    }
+    if (gapi.client.getToken() === null) {
+      tokenClient.requestAccessToken({ prompt: 'consent' });
+    } else {
+      tokenClient.requestAccessToken({ prompt: '' });
+    }
+  }
+
+  function updateAuthUI(signedIn) {
+    const badge = document.getElementById('auth-status-badge');
+    const notice = document.getElementById('auth-notice');
+    const authBtn = document.getElementById('btn-auth');
+    if (signedIn) {
+      badge.textContent = '✓ Đã đăng nhập';
+      badge.className = 'auth-status signed-in';
+      authBtn.textContent = 'Đổi tài khoản';
+      notice.style.display = 'none';
+    } else {
+      badge.textContent = '⚠ Chưa đăng nhập';
+      badge.className = 'auth-status signed-out';
+      authBtn.textContent = 'Đăng nhập Google';
+      notice.style.display = 'flex';
+    }
+  }
+
+  /* ── Helpers ── */
+  function val(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
+  function setError(fieldId, show) {
+    const el = document.getElementById(fieldId);
+    const err = document.getElementById('err_' + fieldId);
+    if (!el) return;
+    el.classList.toggle('error', show);
+    if (err) err.classList.toggle('show', show);
+  }
+
+  function resetForm(formId) {
+    const prefix = formId === 'form1' ? 'f1' : 'f2';
+    ['id','loaihang','thongso','skuid','tenhang','donvi','soluong','phduyet','luuy'].forEach(f => {
+      const el = document.getElementById(prefix + '_' + f);
+      if (el) { el.value = ''; el.classList.remove('error'); }
+    });
+    ['id','loaihang','tenhang','donvi','soluong'].forEach(f => {
+      const err = document.getElementById('err_' + prefix + '_' + f);
+      if (err) err.classList.remove('show');
+    });
+  }
+
+  function showToast(msg, type = 'success') {
+    const toast = document.getElementById('toast');
+    const icon  = document.getElementById('toast-icon');
+    document.getElementById('toast-msg').textContent = msg;
+    toast.className = 'toast ' + (type === 'success' ? 'success' : 'error-toast');
+    icon.innerHTML = type === 'success'
+      ? '<path fill="white" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>'
+      : '<path fill="white" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+
+  function setLoading(btnId, on) {
+    const btn = document.getElementById(btnId);
+    btn.classList.toggle('loading', on);
+    btn.disabled = on;
+  }
+
+  /* ── Validate & collect data ── */
+  function validateAndCollect(prefix) {
+    const required = ['id', 'loaihang', 'tenhang', 'donvi', 'soluong'];
+    let ok = true;
+    required.forEach(f => {
+      const v = val(prefix + '_' + f);
+      const empty = !v || v === '';
+      setError(prefix + '_' + f, empty);
+      if (empty) ok = false;
+    });
+    if (!ok) return null;
+
+    return [
+      val(prefix + '_id'),
+      val(prefix + '_loaihang'),
+      val(prefix + '_thongso'),
+      val(prefix + '_skuid'),
+      val(prefix + '_tenhang'),
+      val(prefix + '_donvi'),
+      val(prefix + '_soluong'),
+      val(prefix + '_luuy'),
+      val(prefix + '_phduyet'),
+    ];
+  }
+
+  /* ── Append to Sheet ── */
+  async function appendToSheet(sheetName, rowData) {
+    const range = `'${sheetName}'!A:I`;
+    await gapi.client.sheets.spreadsheets.values.append({
+      spreadsheetId: CONFIG.SPREADSHEET_ID,
+      range,
+      valueInputOption: 'USER_ENTERED',
+      insertDataOption: 'INSERT_ROWS',
+      resource: { values: [rowData] },
+    });
+  }
+
+  /* ── Submit Form 1 ── */
+  async function submitForm1() {
+    if (!isSignedIn) { showToast('Vui lòng đăng nhập Google trước!', 'error'); return; }
+    const data = validateAndCollect('f1');
+    if (!data) { showToast('Vui lòng điền đầy đủ các trường bắt buộc (*)', 'error'); return; }
+    setLoading('btn-submit1', true);
+    try {
+      await appendToSheet(CONFIG.SHEET1_NAME, data);
+      showToast('✓ Đã lưu vào sheet "Mua hàng ngoài list"!', 'success');
+      resetForm('form1');
+    } catch (e) {
+      console.error(e);
+      showToast('Lỗi: ' + (e.result?.error?.message || 'Không thể lưu dữ liệu'), 'error');
+    } finally {
+      setLoading('btn-submit1', false);
+    }
+  }
+
+  /* ── Submit Form 2 ── */
+  async function submitForm2() {
+    if (!isSignedIn) { showToast('Vui lòng đăng nhập Google trước!', 'error'); return; }
+    const data = validateAndCollect('f2');
+    if (!data) { showToast('Vui lòng điền đầy đủ các trường bắt buộc (*)', 'error'); return; }
+    setLoading('btn-submit2', true);
+    try {
+      await appendToSheet(CONFIG.SHEET2_NAME, data);
+      showToast('✓ Đã lưu vào sheet "Mua hàng trong list"!', 'success');
+      resetForm('form2');
+    } catch (e) {
+      console.error(e);
+      showToast('Lỗi: ' + (e.result?.error?.message || 'Không thể lưu dữ liệu'), 'error');
+    } finally {
+      setLoading('btn-submit2', false);
+    }
+  }
+
+  /* ── Tab switcher ── */
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    const idx = tabId === 'tab1' ? 0 : 1;
+    document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  }
+
+  /* ── Auto-init when libs load ── */
+  window.gapiLoaded = gapiLoaded;
+  window.gisLoaded  = gisLoaded;
+</script>
+
+<!-- Load APIs với callback -->
+<script src="https://apis.google.com/js/api.js?onload=gapiLoaded"></script>
+<script>
+  window.addEventListener('load', () => {
+    if (window.google && google.accounts) gisLoaded();
+    else {
+      const script = document.querySelector('script[src*="accounts.google.com/gsi/client"]');
+      if (script) script.addEventListener('load', gisLoaded);
+    }
+  });
+</script>
+
+</body>
+</html>
